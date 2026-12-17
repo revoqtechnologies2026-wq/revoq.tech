@@ -10,15 +10,15 @@ import Reach from "@/components/sections/Reach";
 import Faq from "@/components/sections/Faq";
 import CtaBand from "@/components/sections/CtaBand";
 
-/** Light and dark sections alternate: stack, showcase (violet), SEO, wheel (black), process. */
+/** Light and dark sections alternate: stack, showcase, SEO, wheel (black), process. */
 export default function HomeView() {
   return (
     <>
       <Hero />
       <ServiceStack index="01" />
-      <Showcase />
-      <SeoSection index="02" />
-      <Pillars index="03" />
+      <Showcase index="02" />
+      <SeoSection index="03" />
+      <Pillars />
       <Process index="04" />
       <Reach index="05" />
       <Faq index="06" />

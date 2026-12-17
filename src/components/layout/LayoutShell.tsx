@@ -8,7 +8,10 @@ import Header from "./Header";
 import Footer from "./Footer";
 import SmoothScroll from "./SmoothScroll";
 import ScrollProgress from "./ScrollProgress";
+import dynamic from "next/dynamic";
 import WhatsAppButton from "@/components/ui/WhatsAppButton";
+
+const EnquiryPopup = dynamic(() => import("@/components/ui/EnquiryPopup"), { ssr: false });
 
 export default function LayoutShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -36,6 +39,7 @@ export default function LayoutShell({ children }: { children: React.ReactNode })
       </main>
       <Footer />
       <WhatsAppButton />
+      <EnquiryPopup />
     </>
   );
 }

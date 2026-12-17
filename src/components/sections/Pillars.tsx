@@ -3,10 +3,8 @@
 import { useRef, type CSSProperties } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { gsap, ScrollTrigger, useGSAP, MOTION_OK } from "@/lib/gsap";
-import SectionLabel from "@/components/ui/SectionLabel";
-import SplitHeading from "@/components/motion/SplitHeading";
 
-const ANGLE = 24;
+const ANGLE = 15;
 
 const glows = [
   "radial-gradient(120% 80% at 30% 85%, #ff4fd8 0%, #6816bf 42%, #0d043c 78%)",
@@ -16,12 +14,12 @@ const glows = [
 ];
 
 /**
- * A pinned wheel of cards. While the section is pinned the wheel turns one card at a time
- * (24 degrees each). Below 1024px there is no pin: the cards are a swipeable row.
+ * A pinned wheel of cards with no heading, only the cards. While pinned the wheel turns
+ * one card at a time. With reduced motion there is no pin and the cards are a swipeable row.
  */
-export default function Pillars({ index = "01" }: { index?: string }) {
+export default function Pillars() {
   const { c } = useLanguage();
-  const w = c.why;
+  const items = c.pillars.items;
   const root = useRef<HTMLElement>(null);
   const wheel = useRef<HTMLDivElement>(null);
 
@@ -30,14 +28,18 @@ export default function Pillars({ index = "01" }: { index?: string }) {
       const section = root.current;
       if (!section || !wheel.current) return;
       const mm = gsap.matchMedia();
-      mm.add(`${MOTION_OK} and (min-width: 1024px)`, () => {
-        const turns = w.items.length - 1;
-        const setScale = () =>
-          section.style.setProperty("--ws", String(gsap.utils.clamp(0.6, 1, Math.min(window.innerWidth / 1440, window.innerHeight / 860))));
+      mm.add(MOTION_OK, () => {
+        const turns = items.length - 1;
+        const setScale = () => {
+          const w = window.innerWidth;
+          const h = window.innerHeight;
+          const ws = w < 768 ? Math.min(gsap.utils.clamp(0.62, 1, w / 490), h / 900) : gsap.utils.clamp(0.6, 1.15, Math.min(w / 1440, h / 820));
+          section.style.setProperty("--ws", String(ws));
+        };
         setScale();
         window.addEventListener("resize", setScale);
 
-        const length = () => turns * 0.8 * window.innerHeight;
+        const length = () => turns * 0.5 * window.innerHeight;
         const pin = ScrollTrigger.create({
           trigger: section,
           start: "top top",
@@ -47,9 +49,9 @@ export default function Pillars({ index = "01" }: { index?: string }) {
         });
         gsap.fromTo(
           wheel.current,
-          { rotate: 0 },
+          { rotate: ANGLE * turns * 0.5 },
           {
-            rotate: -ANGLE * turns,
+            rotate: -ANGLE * turns * 0.5,
             ease: "none",
             scrollTrigger: {
               trigger: section,
@@ -67,52 +69,40 @@ export default function Pillars({ index = "01" }: { index?: string }) {
       });
       return () => mm.revert();
     },
-    { scope: root, dependencies: [w.items.length] },
+    { scope: root, dependencies: [items.length] },
   );
 
   return (
     <section
       ref={root}
-      className="on-dark relative overflow-hidden bg-black py-16 text-white lg:h-[100svh] lg:py-0"
+      aria-label={c.pillars.label}
+      className="relative overflow-hidden bg-white py-14 text-white motion-safe:h-[100svh] motion-safe:py-0"
       style={{ "--ws": 1 } as CSSProperties}
     >
-      <div className="shell relative z-10 lg:pt-[calc(var(--header-h)+1.5rem)]">
-        <SectionLabel index={index} title={w.eyebrow} />
-        <div className="mt-8 grid gap-6 lg:mt-8 lg:grid-cols-12 lg:items-end">
-          <SplitHeading
-            text={w.title}
-            accent={w.accent}
-            className="display h-section-sm lg:col-span-7"
-          />
-          <p className="max-w-xl text-lg font-medium leading-snug opacity-80 lg:col-span-5 lg:justify-self-end">
-            {w.text}
-          </p>
-        </div>
-      </div>
-
-      {/* Mobile: swipeable row. Desktop: the wheel, centred far below the cards. */}
+      <h2 className="sr-only text-ink">{c.pillars.label}</h2>
+      {/* Reduced motion: swipeable row. Otherwise: the wheel, centred far below the cards. */}
       <div
         dir="ltr"
-        className="mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 [scrollbar-width:none] lg:absolute lg:inset-x-0 lg:bottom-0 lg:top-0 lg:mt-0 lg:block lg:snap-none lg:overflow-hidden lg:p-0"
+        className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] motion-safe:absolute motion-safe:inset-0 motion-safe:block motion-safe:snap-none motion-safe:overflow-hidden motion-safe:p-0"
       >
         <div
           ref={wheel}
-          className="contents lg:absolute lg:left-1/2 lg:top-[calc(42svh_+_(22rem_+_80rem)_*_var(--ws))] lg:block lg:size-0 lg:will-change-transform"
+          className="contents motion-safe:absolute motion-safe:left-1/2 motion-safe:top-[calc(50svh_+_96rem_*_var(--ws))] motion-safe:block motion-safe:size-0 motion-safe:will-change-transform"
         >
-          {w.items.map((item, i) => (
+          {items.map((item, i) => (
             <div
               key={item.title}
-              className="shrink-0 snap-center max-lg:w-[78vw] lg:absolute lg:left-0 lg:top-0 lg:size-0 lg:origin-top-left lg:rotate-[calc(var(--i)*24deg)]"
+              className="shrink-0 snap-center w-[72vw] max-w-[20rem] motion-safe:absolute motion-safe:left-0 motion-safe:top-0 motion-safe:size-0 motion-safe:origin-top-left motion-safe:rotate-[calc((var(--i)_-_3.5)*15deg)]"
               style={{ "--i": i } as CSSProperties}
             >
               <article
-                className="relative flex aspect-[4/5] flex-col justify-between overflow-hidden rounded-[1.4rem] border border-white/10 p-6 max-lg:w-full lg:absolute lg:aspect-auto lg:h-[calc(22rem*var(--ws))] lg:w-[calc(19.5rem*var(--ws))] lg:-translate-x-1/2 lg:-translate-y-[calc((22rem+80rem)*var(--ws))] lg:p-6"
+                className="relative flex aspect-[4/5] flex-col justify-between overflow-hidden rounded-[1.4rem] border border-white/10 p-6 w-full motion-safe:absolute motion-safe:aspect-auto motion-safe:h-[calc(24rem*var(--ws))] motion-safe:w-[calc(20.5rem*var(--ws))] motion-safe:-translate-x-1/2 motion-safe:-translate-y-[calc(108rem*var(--ws))] motion-safe:rounded-[calc(1.6rem*var(--ws))] motion-safe:p-[calc(1.6rem*var(--ws))]"
                 style={{ background: glows[i % glows.length] }}
               >
-                <h3 className="display text-[2rem] leading-[1.02] md:text-[2.6rem] lg:text-[calc(2.5rem*var(--ws))]">
+                <h3 className="display text-[2rem] leading-[1.02] motion-safe:text-[calc(2.4rem*var(--ws))]">
                   {item.title}
                 </h3>
-                <p className="text-[1rem] font-medium leading-snug opacity-90 lg:text-[calc(1rem*var(--ws))]">
+                <p className="text-[1rem] font-medium leading-snug opacity-90 motion-safe:text-[calc(1rem*var(--ws))]">
                   {item.text}
                 </p>
               </article>
