@@ -1,0 +1,572 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------ */
+/* Revoq design tokens                                                  */
+/* Palette is taken straight from the logo: violet → deep indigo.       */
+/* ------------------------------------------------------------------ */
+@theme inline {
+  --font-sans: var(--font-urbanist), var(--font-arabic), Arial, sans-serif;
+
+  --color-ink: #0a0714;
+  --color-muted: #5d5a70;
+  --color-line: #e8e4f1;
+  --color-mist: #f6f3fc;
+  --color-brand: #6816bf;
+  --color-brand-mid: #3c0d7f;
+  --color-brand-deep: #0d043c;
+  --color-brand-tint: #ede3fb;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root {
+  color-scheme: light;
+  --header-h: 72px;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: #fff;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+/* Arabic uses Readex Pro for everything, including any Latin inside Arabic text. */
+:root[dir="rtl"] body {
+  font-family: "Readex Pro", var(--font-arabic), var(--font-urbanist), Arial, sans-serif;
+}
+
+::selection {
+  background: var(--color-brand);
+  color: #fff;
+}
+
+/* Arabic: no tracking (it breaks letter joining) and a touch more leading. */
+[dir="rtl"] body,
+[dir="rtl"] * {
+  letter-spacing: 0 !important;
+}
+[dir="rtl"] .display {
+  line-height: 1.25;
+}
+
+/* ------------------------------------------------------------------ */
+/* Type                                                                 */
+/* ------------------------------------------------------------------ */
+.display {
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+.eyebrow {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+.eyebrow::before {
+  content: "(";
+  margin-inline-end: 0.2em;
+}
+.eyebrow::after {
+  content: ")";
+  margin-inline-start: 0.2em;
+}
+
+/* Fluid display sizes: scale with the viewport so small laptops (1024–1366px) stay balanced. */
+.h-section {
+  font-size: clamp(2.4rem, 0.9rem + 5.2vw, 5.4rem);
+}
+.h-section-sm {
+  font-size: clamp(2.4rem, 0.9rem + 3.6vw, 4.6rem);
+}
+.h-cta {
+  font-size: clamp(2.4rem, 0.9rem + 5.2vw, 6rem);
+}
+.h-hero {
+  font-size: clamp(2.7rem, 9.4vw, 9.2rem);
+}
+/* On laptops and desktops the hero headline is also capped by viewport height, so the
+   headline, intro text and buttons always fit in the first screen. */
+@media (min-width: 1024px) {
+  .h-hero {
+    font-size: clamp(3.75rem, min(calc((100vw - 130px) / 12.5), 14svh), 11rem);
+  }
+  /* Arabic letterforms are wider and the lines taller, so the headline is set a little smaller. */
+  [dir="rtl"] .h-hero {
+    font-size: clamp(3.5rem, min(calc((100vw - 130px) / 12.5), 14.5svh), 9.5rem);
+  }
+}
+
+/* Numbered label row: (01) ........ TITLE, with a hairline underneath */
+.label-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+}
+.label-row > :first-child {
+  color: var(--color-muted);
+}
+/* The hairline draws itself in from the start edge (GSAP, see ui/SectionLabel). */
+.label-line {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--color-line);
+  transform-origin: left center;
+}
+[dir="rtl"] .label-line {
+  transform-origin: right center;
+}
+.js .label-line {
+  transform: scaleX(0);
+}
+
+.text-brand-gradient {
+  background-image: linear-gradient(100deg, var(--color-brand) 10%, var(--color-brand-deep) 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  /* Extend the painted area so descenders (g, y, p) aren't cut off the gradient text. */
+  padding-block-end: 0.16em;
+  margin-block-end: -0.16em;
+}
+.on-dark .text-brand-gradient {
+  background-image: linear-gradient(100deg, #b98cff 0%, #ffffff 100%);
+}
+
+/* ------------------------------------------------------------------ */
+/* Layout helpers                                                       */
+/* ------------------------------------------------------------------ */
+/* Full-bleed container: 16px mobile, 45px tablet, 65px desktop. No max-width. */
+.shell {
+  width: 100%;
+  padding-inline: 16px;
+}
+@media (min-width: 768px) {
+  .shell {
+    padding-inline: 45px;
+  }
+}
+@media (min-width: 1024px) {
+  .shell {
+    padding-inline: 65px;
+  }
+}
+
+.section {
+  padding-block: 4.5rem;
+}
+@media (min-width: 768px) {
+  .section {
+    padding-block: 7rem;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Buttons                                                              */
+/* ------------------------------------------------------------------ */
+.btn {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  height: 3.25rem;
+  padding-inline: 1.7rem;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  transition:
+    color 0.4s var(--ease-out-expo),
+    border-color 0.4s var(--ease-out-expo),
+    transform 0.4s var(--ease-out-expo);
+}
+.btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform: translateY(101%);
+  transition: transform 0.5s var(--ease-out-expo);
+}
+.btn:hover::before {
+  transform: translateY(0);
+}
+.btn .arrow {
+  transition: transform 0.4s var(--ease-out-expo);
+}
+.btn:hover .arrow {
+  transform: translate(2px, -2px);
+}
+[dir="rtl"] .btn:hover .arrow {
+  transform: translate(-2px, -2px);
+}
+[dir="rtl"] .arrow {
+  scale: -1 1;
+}
+
+.btn-primary {
+  background: var(--color-ink);
+  color: #fff;
+}
+.btn-primary::before {
+  background: linear-gradient(110deg, var(--color-brand), var(--color-brand-mid));
+}
+.btn-outline {
+  border: 1.5px solid var(--color-ink);
+  color: var(--color-ink);
+}
+.btn-outline::before {
+  background: var(--color-ink);
+}
+.btn-outline:hover {
+  color: #fff;
+}
+.btn-light {
+  background: #fff;
+  color: var(--color-brand-deep);
+}
+.btn-light::before {
+  background: var(--color-brand-tint);
+}
+.btn-ghost-light {
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  color: #fff;
+}
+.btn-ghost-light::before {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* ------------------------------------------------------------------ */
+/* Motion primitives (driven by GSAP; see components/motion)           */
+/* Hidden only when JS is available so content never gets stuck.       */
+/* ------------------------------------------------------------------ */
+.js [data-reveal],
+.js [data-reveal-group] > * {
+  opacity: 0;
+}
+
+.split-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-block: 0.16em 0.32em;
+  margin-block: -0.16em -0.32em;
+  /* Tight (negative) tracking shrinks the word box; leave room so the last letter isn't cropped. */
+  padding-inline: 0 0.1em;
+  margin-inline: 0 -0.1em;
+}
+/* Arabic has long descenders and tall marks: give the reveal mask more room so nothing is clipped. */
+[dir="rtl"] .split-mask {
+  padding-block: 0.35em 0.6em;
+  margin-block: -0.35em -0.6em;
+}
+.split-word {
+  display: inline-block;
+  will-change: transform;
+}
+.js .split-word:not(.split-now) {
+  visibility: hidden;
+}
+
+/* Hero entrance is pure CSS so the headline paints without waiting for JavaScript (LCP). */
+.split-now {
+  animation: word-up 0.9s var(--ease-out-expo) both;
+  animation-delay: calc(var(--d, 0s) + var(--i, 0) * 70ms);
+}
+@keyframes word-up {
+  from {
+    transform: translateY(115%);
+  }
+  to {
+    transform: none;
+  }
+}
+.hero-in {
+  animation: hero-in 0.9s var(--ease-out-expo) both;
+  animation-delay: var(--d, 0s);
+}
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Soft, slowly drifting colour glows behind the hero and call-to-action (decorative). */
+.orb {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+}
+.orb-a {
+  background: radial-gradient(closest-side, rgba(104, 22, 191, 0.26), rgba(104, 22, 191, 0));
+  animation: orb-float 18s ease-in-out infinite alternate;
+}
+.orb-b {
+  background: radial-gradient(closest-side, rgba(60, 13, 127, 0.16), rgba(60, 13, 127, 0));
+  animation: orb-float 22s ease-in-out -8s infinite alternate-reverse;
+}
+@keyframes orb-float {
+  to {
+    transform: translate3d(-3rem, 2.5rem, 0) scale(1.1);
+  }
+}
+
+/* The hero accent word has a slow gradient shimmer. */
+.hero-title .text-brand-gradient {
+  background-size: 220% 100%;
+  /* Keeps the word-by-word entrance (.split-now) and adds the shimmer after it. */
+  animation:
+    word-up 0.9s var(--ease-out-expo) both,
+    shimmer 9s ease-in-out infinite alternate;
+  animation-delay: calc(var(--d, 0s) + var(--i, 0) * 70ms), 1.6s;
+}
+@keyframes shimmer {
+  to {
+    background-position: 100% 0;
+  }
+}
+
+/* Scroll hint arrow nudges down. */
+.nudge {
+  animation: nudge 2.2s var(--ease-out-expo) infinite;
+}
+@keyframes nudge {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .js [data-reveal],
+  .js [data-reveal-group] > * {
+    opacity: 1;
+  }
+  .js .label-line {
+    transform: none;
+  }
+  .orb,
+  .nudge,
+  .hero-title .text-brand-gradient {
+    animation: none;
+  }
+  .js .split-word {
+    visibility: visible;
+  }
+  .split-now,
+  .hero-in {
+    animation: none;
+  }
+  .marquee-track {
+    animation: none !important;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Marquee                                                              */
+/* ------------------------------------------------------------------ */
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 38s linear infinite;
+}
+[dir="rtl"] .marquee-track {
+  animation-direction: reverse;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Hero backdrop                                                        */
+/* ------------------------------------------------------------------ */
+.dot-grid {
+  background-image: radial-gradient(rgba(104, 22, 191, 0.18) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse 70% 60% at 70% 40%, #000 20%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 70% 40%, #000 20%, transparent 75%);
+}
+[dir="rtl"] .dot-grid {
+  mask-image: radial-gradient(ellipse 70% 60% at 30% 40%, #000 20%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 30% 40%, #000 20%, transparent 75%);
+}
+
+/* Custom thin scrollbar on desktop */
+@media (hover: hover) {
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #fff;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #d9d1ea;
+    border-radius: 10px;
+    border: 3px solid #fff;
+  }
+}
+
+/* Focus ring */
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Form fields */
+.field {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-bottom: 1.5px solid var(--color-line);
+  padding: 0.9rem 0;
+  font-size: 1rem;
+  color: var(--color-ink);
+  transition: border-color 0.3s;
+}
+.field::placeholder {
+  color: #757188;
+}
+.field:focus {
+  outline: none;
+  border-color: var(--color-brand);
+}
+
+/* Pill nav link */
+.nav-pill {
+  border-radius: 999px;
+  padding: 0.55rem 1.05rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: rgba(10, 7, 20, 0.62);
+  transition:
+    background-color 0.35s var(--ease-out-expo),
+    color 0.35s var(--ease-out-expo);
+}
+.nav-pill:hover {
+  color: var(--color-ink);
+  background: var(--color-mist);
+}
+.nav-pill[aria-current="page"] {
+  color: var(--color-ink);
+  background: #ececec;
+}
+
+/* Outline text link with underline */
+.link-underline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1.5px solid var(--color-ink);
+  font-weight: 600;
+  transition: color 0.3s, border-color 0.3s;
+}
+.link-underline:hover {
+  color: var(--color-brand);
+  border-color: var(--color-brand);
+}
+
+/* Small rounded tag */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: #f1eff6;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+/* Scroll-scrubbed statement words */
+.scrub-word {
+  color: #6b6780;
+}
+
+/* Skip link: first focusable element, visible on keyboard focus */
+.skip-link {
+  position: fixed;
+  inset-inline-start: 1rem;
+  top: 0.75rem;
+  z-index: 100;
+  transform: translateY(-200%);
+  border-radius: 999px;
+  background: var(--color-ink);
+  padding: 0.75rem 1.25rem;
+  font-weight: 600;
+  color: #fff;
+  transition: transform 0.25s var(--ease-out-expo);
+}
+.skip-link:focus {
+  transform: none;
+}
+
+/* Lenis (smooth scroll) base rules */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+/* Section label on dark sections */
+.on-dark .label-row {
+  color: #fff;
+}
+.on-dark .label-row > :first-child {
+  color: rgb(255 255 255 / 0.6);
+}
+.on-dark .label-line {
+  background: rgb(255 255 255 / 0.25);
+}
